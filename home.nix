@@ -5,7 +5,6 @@
   username,
   homeDirectory,
   gh-stack,
-  humanlayer-skills,
   ...
 }:
 
@@ -29,9 +28,6 @@ let
     # `gh skill install` は preview で、入れた skill が Nix の管理外になるため、配布元の skill ディレクトリを直接 Nix 管理する。
     "gh-stack" = gh-stack + "/skills/gh-stack";
     "git-commit" = ./agents/skills/git-commit;
-    # 配布元は plugin 形式だが、plugin.json ごと取り込むと管理単位が skill と plugin で二重になる。
-    # skill ディレクトリだけを指して、他の skill と同じ扱いに揃える。
-    "show-me" = humanlayer-skills + "/plugins/show-me/skills/show-me";
   };
 
   managedSkillLinks =

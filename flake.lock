@@ -37,22 +37,6 @@
         "type": "github"
       }
     },
-    "humanlayer-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793567589,
-        "narHash": "sha256-ZuDObFjOFAahsvrxqDbL9FHrMVWx6Lnh5dttdsW+czo=",
-        "owner": "humanlayer",
-        "repo": "skills",
-        "rev": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-        "type": "github"
-      },
-      "original": {
-        "owner": "humanlayer",
-        "repo": "skills",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -110,7 +94,6 @@
       "inputs": {
         "gh-stack": "gh-stack",
         "home-manager": "home-manager",
-        "humanlayer-skills": "humanlayer-skills",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable"

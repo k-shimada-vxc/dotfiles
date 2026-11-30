@@ -17,10 +17,6 @@
       url = "github:github/gh-stack";
       flake = false;
     };
-    humanlayer-skills = {
-      url = "github:humanlayer/skills";
-      flake = false;
-    };
   };
 
   outputs =
@@ -29,7 +25,6 @@
       nix-darwin,
       home-manager,
       gh-stack,
-      humanlayer-skills,
       ...
     }:
     let
@@ -62,7 +57,6 @@
                   homeDirectory
                   pkgs-unstable
                   gh-stack
-                  humanlayer-skills
                   ;
               };
               users.${username} = import ./home.nix;
