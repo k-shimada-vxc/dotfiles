@@ -53,6 +53,9 @@ in
       ".codex/AGENTS.md".source = ./agents/instructions/common.md;
       ".claude/CLAUDE.md".source = ./agents/instructions/common.md;
       ".claude/statusline-command.sh".source = ./agents/claude/statusline-command.sh;
+      # /pstack:setup-pstack は ~/.claude/rules/ へ直接書き込むが、store への symlink になり
+      # 書き込めなくなる。再実行で値を変えるときは、生成結果を dotfiles 側へ反映する。
+      ".claude/rules/pstack-models.md".source = ./agents/claude/rules/pstack-models.md;
 
       # zsh プラグインは profile 直下ではなく固定のユーザー管理パスへ配置する。
       ".local/share/zsh/plugins/zsh-autosuggestions".source =
