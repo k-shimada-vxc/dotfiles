@@ -119,6 +119,3 @@ fi
 export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
 
 source /Users/k-shimada/.docker/init-zsh.sh || true # Added by Docker Desktop
-
-# Added by Antigravity
-export PATH="/Users/k-shimada/.antigravity/antigravity/bin:$PATH"
