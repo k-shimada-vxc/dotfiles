@@ -1,4 +1,4 @@
 interface:
   display_name: "Code Drift Check"
   short_description: "実装への追随漏れを洗う"
-  default_prompt: "Use $code-drift-check to find where the implementation moved but comments, names, and elements did not follow: stale comments, dead exported code, hollowed-out tests, misleading names, contradictory invariant claims. After your own changes, fix what you find and list the fixes briefly; when asked to review, report findings by severity with file:line and whether each was introduced in the range or predates it."
+  default_prompt: "Use $code-drift-check to find what was left behind outside the diff: stale comments, docs, and PR descriptions; paired things where only one side changed (schema vs hand-written lists, sibling types); and superseded paths, branches, or pass-through parameters that are still alive. After your own changes, fix what you find and always add one 'drift-check:' line to your completion report, even with zero findings; when asked to review, report findings by severity with file:line and whether each was introduced in the range or predates it."
