@@ -21,7 +21,6 @@ let
   managedAgentSkills = {
     "artifactshare" = artifactshareSkill;
     "code-drift-check" = ./agents/skills/code-drift-check;
-    "code-meaning-check" = ./agents/skills/code-meaning-check;
     "design-doc" = ./agents/skills/design-doc;
     "explain-diff" = ./agents/skills/explain-diff;
     "gh-address-comments" = ./agents/skills/gh-address-comments;
