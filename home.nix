@@ -36,6 +36,45 @@ let
     ) managedAgentSkills;
 
   codexCli = pkgs.callPackage ./packages/codex.nix { inherit (pkgs-unstable) codex; };
+
+  # ~/dotfiles の working tree は作業途中の変更を抱えていることがあるため、lock の更新は
+  # 専用の worktree で行い、結果をブランチに積むだけにする。switch は sudo が要るので手で行う。
+  updateUnstable = pkgs.writeShellApplication {
+    name = "dotfiles-update-unstable";
+    runtimeInputs = [ pkgs.git ];
+    text = ''
+      repo="${homeDirectory}/dotfiles"
+      worktree="${homeDirectory}/Library/Caches/dotfiles-update"
+      branch="auto/update-unstable"
+      log="${homeDirectory}/Library/Logs/dotfiles-update.log"
+
+      # nix.enable = false で Determinate Nix がデーモンを管理しているため、pkgs.nix ではなく
+      # デーモンと版の揃ったインストール済みの nix を使う。
+      export PATH="/nix/var/nix/profiles/default/bin:$PATH"
+
+      exec >"$log" 2>&1
+      trap 'osascript -e "display notification \"失敗しました: $log\" with title \"nixpkgs-unstable の更新\""' ERR
+
+      if [ ! -e "$worktree/.git" ]; then
+        git -C "$repo" worktree prune
+        git -C "$repo" worktree add --detach "$worktree" main
+      fi
+      cd "$worktree"
+      # 前回の失敗で残った変更や、未マージの前回分は捨てて main から作り直す。
+      git checkout --force -B "$branch" main
+
+      nix flake update nixpkgs-unstable
+      if git diff --quiet flake.lock; then
+        exit 0
+      fi
+
+      nix build .#darwinConfigurations.VX-NT-0969.system
+      git commit -m "chore: nixpkgs-unstable を更新" -- flake.lock
+      nix store diff-closures /run/current-system ./result
+
+      osascript -e "display notification \"$branch をマージして switch できます: $log\" with title \"nixpkgs-unstable の更新\""
+    '';
+  };
 in
 {
   home.username = username;
@@ -108,6 +147,20 @@ in
       chmod u+w "$claude_settings"
     fi
   '';
+
+  # スリープ中に過ぎた予定は復帰後に1回実行される。電源が切れていた日は飛ばす。
+  launchd.agents.dotfiles-update-unstable = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${updateUnstable}/bin/dotfiles-update-unstable" ];
+      StartCalendarInterval = [
+        {
+          Hour = 9;
+          Minute = 0;
+        }
+      ];
+    };
+  };
 
   # Node.js の実行基盤だけを固定し、pnpm / yarn は pkgs.corepack_24 の shim から Corepack に委ねる。
   # bun はランタイム兼パッケージマネージャーで Corepack の管理対象外なので、単独パッケージとして固定する。

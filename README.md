@@ -37,10 +37,19 @@ sam --version
 
 ## unstable 由来の CLI を更新する
 
-コーディングエージェントと Homebrew から移した CLI は `nixpkgs-unstable` から取っている。`.zshrc` の `darwin-update` で lock を進めてビルドし、パッケージ版の差分を確かめてから適用する。引数は `nix flake update` に渡り、省略するとすべての input を進める。
+コーディングエージェントと Homebrew から移した CLI は `nixpkgs-unstable` から取っている。launchd が毎朝 9:00 に `dotfiles-update-unstable` を実行し、専用の worktree（`~/Library/Caches/dotfiles-update`）で lock を進めてビルドする。ビルドが通ると `auto/update-unstable` ブランチにコミットして通知する。パッケージ版の差分は `~/Library/Logs/dotfiles-update.log` に残るので、確かめてから適用する。
 
 ```sh
-darwin-update nixpkgs-unstable
+git merge --ff-only auto/update-unstable
+sudo darwin-rebuild switch --flake ~/dotfiles#VX-NT-0969
+```
+
+すぐに更新したいときは `launchctl kickstart gui/$(id -u)/org.nix-community.home.dotfiles-update-unstable` で実行する。
+
+ほかの input も進めるときは `.zshrc` の `darwin-update` を使う。引数は `nix flake update` に渡り、省略するとすべての input を進める。
+
+```sh
+darwin-update
 sudo darwin-rebuild switch --flake ~/dotfiles#VX-NT-0969
 ```
 
