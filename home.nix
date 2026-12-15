@@ -127,7 +127,6 @@ in
     pkgs.starship
     # 更新の速いコーディングエージェントは nixos-25.11 では upstream から大きく遅れるため、unstable から取る。
     pkgs-unstable.claude-code
-    pkgs-unstable.opencode
   ]
   # Homebrew から移した CLI。nixos-25.11 では移行前の brew 版より古くなるものがあるため、
   # 個別に系統を選び分けず unstable に揃える。
