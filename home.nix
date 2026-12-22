@@ -2,6 +2,7 @@
   lib,
   pkgs,
   pkgs-unstable,
+  pkgs-master,
   username,
   homeDirectory,
   gh-stack,
@@ -35,7 +36,7 @@ let
       name: source: lib.nameValuePair "${root}/${name}" { inherit source; }
     ) managedAgentSkills;
 
-  codexCli = pkgs.callPackage ./packages/codex.nix { inherit (pkgs-unstable) codex; };
+  codexCli = pkgs.callPackage ./packages/codex.nix { inherit (pkgs-master) codex; };
 
   # ~/dotfiles の working tree は作業途中の変更を抱えていることがあるため、lock の更新は
   # 専用の worktree で行い、結果をブランチに積むだけにする。switch は sudo が要るので手で行う。
@@ -109,7 +110,7 @@ in
   # ~/.local/share/claude/versions/ を指す symlink に張り替えられ、ここで止まる。
   home.activation.linkClaudeCode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     claude_target="$HOME/.local/bin/claude"
-    claude_managed="${pkgs-unstable.claude-code}/bin/claude"
+    claude_managed="${pkgs-master.claude-code}/bin/claude"
 
     mkdir -p "$HOME/.local/bin"
     if [ -L "$claude_target" ]; then
@@ -178,8 +179,8 @@ in
     pkgs.python3
     pkgs.ripgrep
     pkgs.starship
-    # 更新の速いコーディングエージェントは nixos-25.11 では upstream から大きく遅れるため、unstable から取る。
-    pkgs-unstable.claude-code
+    # 更新の速いコーディングエージェントは unstable でも channel の前進待ちで遅れるため、master から取る。
+    pkgs-master.claude-code
   ]
   # Homebrew から移した CLI。nixos-25.11 では移行前の brew 版より古くなるものがあるため、
   # 個別に系統を選び分けず unstable に揃える。
