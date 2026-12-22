@@ -35,16 +35,16 @@ aws --version
 sam --version
 ```
 
-## unstable 由来の CLI を更新する
+## unstable・master 由来の CLI を更新する
 
-コーディングエージェントと Homebrew から移した CLI は `nixpkgs-unstable` から取っている。launchd が毎朝 9:00 に `dotfiles-update-unstable` を実行し、専用の worktree（`~/Library/Caches/dotfiles-update`）で lock を進めてビルドする。ビルドが通ると `auto/update-unstable` ブランチにコミットして通知する。パッケージ版の差分は `~/Library/Logs/dotfiles-update.log` に残るので、確かめてから適用する。
+Homebrew から移した CLI は `nixpkgs-unstable` から、claude-code と codex は `nixpkgs-master` から取っている。launchd が毎朝 9:00 に `dotfiles-update-nixpkgs` を実行し、専用の worktree（`~/Library/Caches/dotfiles-update`）で両方の lock を進めてビルドする。ビルドが通ると `auto/update-nixpkgs` ブランチにコミットして通知する。パッケージ版の差分は `~/Library/Logs/dotfiles-update.log` に残るので、確かめてから適用する。
 
 ```sh
-git merge --ff-only auto/update-unstable
+git merge --ff-only auto/update-nixpkgs
 sudo darwin-rebuild switch --flake ~/dotfiles#VX-NT-0969
 ```
 
-すぐに更新したいときは `launchctl kickstart gui/$(id -u)/org.nix-community.home.dotfiles-update-unstable` で実行する。
+すぐに更新したいときは `launchctl kickstart gui/$(id -u)/org.nix-community.home.dotfiles-update-nixpkgs` で実行する。
 
 ほかの input も進めるときは `.zshrc` の `darwin-update` を使う。引数は `nix flake update` に渡り、省略するとすべての input を進める。
 

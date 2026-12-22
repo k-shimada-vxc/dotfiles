@@ -40,13 +40,13 @@ let
 
   # ~/dotfiles の working tree は作業途中の変更を抱えていることがあるため、lock の更新は
   # 専用の worktree で行い、結果をブランチに積むだけにする。switch は sudo が要るので手で行う。
-  updateUnstable = pkgs.writeShellApplication {
-    name = "dotfiles-update-unstable";
+  updateNixpkgs = pkgs.writeShellApplication {
+    name = "dotfiles-update-nixpkgs";
     runtimeInputs = [ pkgs.git ];
     text = ''
       repo="${homeDirectory}/dotfiles"
       worktree="${homeDirectory}/Library/Caches/dotfiles-update"
-      branch="auto/update-unstable"
+      branch="auto/update-nixpkgs"
       log="${homeDirectory}/Library/Logs/dotfiles-update.log"
 
       # nix.enable = false で Determinate Nix がデーモンを管理しているため、pkgs.nix ではなく
@@ -54,7 +54,7 @@ let
       export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 
       exec >"$log" 2>&1
-      trap 'osascript -e "display notification \"失敗しました: $log\" with title \"nixpkgs-unstable の更新\""' ERR
+      trap 'osascript -e "display notification \"失敗しました: $log\" with title \"nixpkgs の更新\""' ERR
 
       if [ ! -e "$worktree/.git" ]; then
         git -C "$repo" worktree prune
@@ -64,16 +64,16 @@ let
       # 前回の失敗で残った変更や、未マージの前回分は捨てて main から作り直す。
       git checkout --force -B "$branch" main
 
-      nix flake update nixpkgs-unstable
+      nix flake update nixpkgs-unstable nixpkgs-master
       if git diff --quiet flake.lock; then
         exit 0
       fi
 
       nix build .#darwinConfigurations.VX-NT-0969.system
-      git commit -m "chore: nixpkgs-unstable を更新" -- flake.lock
+      git commit -m "chore: nixpkgs-unstable と nixpkgs-master を更新" -- flake.lock
       nix store diff-closures /run/current-system ./result
 
-      osascript -e "display notification \"$branch をマージして switch できます: $log\" with title \"nixpkgs-unstable の更新\""
+      osascript -e "display notification \"$branch をマージして switch できます: $log\" with title \"nixpkgs の更新\""
     '';
   };
 in
@@ -150,10 +150,10 @@ in
   '';
 
   # スリープ中に過ぎた予定は復帰後に1回実行される。電源が切れていた日は飛ばす。
-  launchd.agents.dotfiles-update-unstable = {
+  launchd.agents.dotfiles-update-nixpkgs = {
     enable = true;
     config = {
-      ProgramArguments = [ "${updateUnstable}/bin/dotfiles-update-unstable" ];
+      ProgramArguments = [ "${updateNixpkgs}/bin/dotfiles-update-nixpkgs" ];
       StartCalendarInterval = [
         {
           Hour = 9;
