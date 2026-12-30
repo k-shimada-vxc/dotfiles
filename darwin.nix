@@ -1,6 +1,7 @@
 {
   username,
   homeDirectory,
+  pkgs-unstable,
   ...
 }:
 
@@ -25,6 +26,16 @@
     name = username;
     home = homeDirectory;
   };
+
+  # GUI 版は Network Extension を登録し、アプリを消しても拡張が残るため、tailscaled を直接動かす。
+  # nixos-25.11 の版は upstream から大きく遅れるため、unstable から取る。
+  services.tailscale = {
+    enable = true;
+    package = pkgs-unstable.tailscale;
+  };
+  # モジュールが置く ts.net は /etc/static への symlink で、tailscaled が /etc/resolver の外を指すファイルとして拒否し、
+  # DNS 設定全体がエラーになる。tailnet のドメインは tailscaled が自分で登録するため、モジュール側を止める。
+  environment.etc."resolver/ts.net".enable = false;
 
   homebrew = {
     enable = true;

@@ -47,7 +47,7 @@
     {
       darwinConfigurations."VX-NT-0969" = nix-darwin.lib.darwinSystem {
         specialArgs = {
-          inherit username homeDirectory;
+          inherit username homeDirectory pkgs-unstable;
         };
         modules = [
           ./darwin.nix
